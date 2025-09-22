@@ -1,0 +1,25 @@
+SELECT 
+    p.id AS professor_id,
+    p.name AS professor_name,
+    SUM(EXTRACT(EPOCH FROM (cs.end_time - cs.start_time)) / 3600) AS total_hours
+FROM PROFESSOR p
+JOIN SUBJECT s ON s.id = p.id         
+JOIN CLASS c ON c.subject_id = s.id
+JOIN CLASS_SCHEDULE cs ON cs.class_id = c.id
+GROUP BY p.id, p.name
+ORDER BY total_hours DESC;
+
+
+SELECT 
+    r.id AS room_id,
+    r.name AS room_name,
+    cs.day_of_week,
+    cs.start_time,
+    cs.end_time,
+    CASE 
+        WHEN cs.id IS NOT NULL THEN 'OCUPADA'
+        ELSE 'LIVRE'
+    END AS status
+FROM ROOM r
+LEFT JOIN CLASS_SCHEDULE cs ON r.id = cs.room_id
+ORDER BY r.id, cs.day_of_week, cs.start_time;
